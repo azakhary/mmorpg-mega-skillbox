@@ -1,6 +1,6 @@
 # Construction, import and deformation
 
-[Player budgets](#player-budgets) · [Shape the garment](#shape-the-garment) · [Import contract](#import-contract) · [Distinct controls for distinct faults](#distinct-controls-for-distinct-faults) · [Find where a deformation fails](#find-where-a-deformation-fails)
+[Player budgets](#player-budgets) · [Draft one cut](#draft-one-cut-on-its-wearer) · [Shape the garment](#shape-the-garment) · [Import contract](#import-contract) · [Distinct controls for distinct faults](#distinct-controls-for-distinct-faults) · [Find where a deformation fails](#find-where-a-deformation-fails)
 
 All tool names in this note live in `tools/characters/clothes/` unless qualified. See [the workflow](workflow.md) for prerequisites and commands. Use the source conventions below to make a piece editable and rebakeable.
 
@@ -22,6 +22,63 @@ Compare the approved dense wearer and the bake at the same angle and animation f
 
 For a cost comparison, use `characters/game/weigh.ts` and `compare.ts` on that dressed player. The point comparison excludes head and lashes. Player draws exclude shadows, while the NPC lab includes them. Inspect `outfit.ts` and `sheet.ts` for each panel's share of the atlas. Count unique textures with mip levels. Separate colour, light, relief, geometry and movement bytes when explaining downloads. Check actual transfer size and decode cost. Label estimates and keep unmeasured reference values unknown. For frozen lashes or an open-eye crease surviving a blink, follow [face bake diagnostics](../../sculpting-faces/SKILL.md).
 
+## Draft one cut on its wearer
+
+Keep the approved wearer, layers, rest pose, lights and cameras fixed. Choose three identifying edges before touching the mesh. For example, the front locates the cuff against the wrist, the side gives its depth and the back fixes the rear hem. Mark unseen edges as inferred. Name one protected feature such as the air between upper arm and torso. Keep the last accepted draft.
+
+| Observation | Change once | Preserve and inspect |
+|---|---|---|
+| Cuff sits 8 mm too high along the forearm | Add .008 m to `Style.sleeve`. Regenerate the sleeve rings, its cuff and any tape from the new opening. | Wrist diameter, elbow fullness and cuff binding with arm lifted. |
+| Rear band cuts into the layer below | Check the section at that depth. Move its seam and edge together in `Pattern` if both are misplaced. | Front length, layer clearance and bend over the hips. |
+| Buckle floats after widening a coat | Place the belt on the finished coat, then sample the buckle seat on the belt. See [Watch uniform](field-guide.md#watch-uniform). | The strap should follow changes in girth without moving an independent world-space buckle. Check the loaded pose. |
+
+Record each change with the wearer and layer revisions, view, units, observed or inferred target, candidate minus target with a stated sign, controlling parameter, dependents and protected gap. A pixel offset in an uncalibrated image cannot set a distance in metres. If a visible miss shrinks but the other view or the pose gets worse, keep the prior draft and inspect the nearer seam or weight. An entire outline can stay unchanged when a cuff detaches.
+
+### Worked sweatshirt draft
+
+Use [draft_sweatshirt.py](../scripts/draft_sweatshirt.py) with the trusted Rivetland checkout's `tools/characters/clothes/sweatshirts.py`, its standard `Body()`, [Python dependencies and queue](workflow.md#2-preflight-only-what-the-chosen-route-needs). It needs the selected pattern's three measured JPGs and their registered PNG cutouts in `views/` and `side/` under `output/character-lab/clothes/sculpts/PATTERN_PICTURES`. Unset `FRAME`. It never requests new images. Keep drafts private outside both repositories.
+
+From the **skill pack root**, set `GAME` to the game root. This example compares the original cropped sweatshirt to one with the sleeve extended 8 mm. Each run creates one new child in the same private study folder.
+
+```sh
+study=$(mktemp -d)
+draft="$PWD/fitting-garments/scripts/draft_sweatshirt.py"
+"$GAME/tools/characters/queue.py" heavy python3.12 -B "$draft" \
+  --game "$GAME" --scratch "$study/a" --style crop-sweatshirt-two --layer plain-briefs
+"$GAME/tools/characters/queue.py" heavy python3.12 -B "$draft" \
+  --game "$GAME" --scratch "$study/b" --style crop-sweatshirt-two --layer plain-briefs \
+  --sleeve .008 --previous "$study/a"
+```
+
+- Pass one style ID. Repeat `--layer ID` inside out for each compatible bound layer below 2.5 with an existing `garment.json` and `garment.bin`. There are no automatic layers here. Use `--skin-only` only to diagnose contact. The script rejects rigid attachments and other body bases. Select compatible slots just as in the editor.
+- `--length`, `--width`, `--sleeve`, `--full`, `--depth`, `--neck` and `--hem` replace values in the chosen style. Start from its current values. See the [ranges below](#a-measured-top-jacket-or-trousers). The command creates its scratch directory and keeps compiler caches there. It refuses an existing destination. `--previous` requires matching pattern, wearer, layers, masks and code.
+- `wearer.png` shows the standard body, selected layers and top at 0°, 40°, 90° and 180°. The fifth cell uses a wider camera and a left arm raised 96° from rest. This is a geometric stress preview using the body's arm weights, the existing layer bindings and a provisional surface binding of the new sleeve. It omits live relaxation, body hiding, paint, cloth motion and editor layer corrections. Treat visible pinches as directions for the first real pose check.
+- `pattern.png` compares visible cloth with the measured pattern silhouettes in the original front, left and back cameras. Dark blue marks overlap, red missing coverage and bright blue excess. Intentional style changes also appear. For an altered style, judge those against the requested design. With `--previous`, open `compare-wearer.png` and `compare-pattern.png` for matched pairs.
+- `draft.json` records the source hashes, controls, triangle count before hems, centre hem displacement in original mask pixels (positive down), cuff diameter and distance past the wrist in mm (positive toward the hand). Support measurements project onto nearby surface normals. Negative offsets flag likely crossings. Distant or poorly aligned correspondences are unknown. These samples can miss intersections between vertices or misread folds and thin layers. Inspect the mesh and the posed result. `net.npz` stores shared vertices, faces, sleeve grids, collar, trunk and the provisional left-arm weights in private scratch.
+- The script builds a fresh 8 mm smooth shell with two outline passes and runs the family's `reshaped`, `lay` and `shaped` steps. It skips the dense cache, fold solver, texture bake and importer. Running the normal family CLI with `plain` or `to=` can still reuse folds and write catalogue outputs. Use the scratch tool for this step.
+- To finish, take the printed `Style(...)` row into the family under the intended ID and preserve its `PATTERNS` entry. The same values are in `draft.json`. Run the [regular family route](workflow.md#4-author-import-and-inspect) for that single ID only when the output is wanted. Expect the fitted dense shape to change the result. Check the same landmarks, an independent pose, actual layers, motion, material and export budgets again. The scratch mesh is provisional.
+
+### Attach trim to a cut
+
+Use [on_cut.py](../scripts/on_cut.py) in the maker's Python process with NumPy and the game's `cloth.Net`. Put the skill's `scripts` directory on the import path. Call after `shaped` and after each edit to the parent surface. For example, wrap a 6 mm strap and seat a small stud on the left cuff.
+
+```python
+import numpy as np
+from on_cut import on_cut
+from wrap import ribbon, bead
+
+u = np.arange(48) / 48
+path = np.column_stack([u, np.full_like(u, .5)])
+line, out = on_cut(net, 'cuff_l', path, lift_mm=1.2)
+strap = ribbon(line, out, wide=.006, thick=.002, closed=True)
+centre, axis = on_cut(net, 'cuff_l', [[.25, .5]], lift_mm=2.5)
+stud = bead(centre[0], .003, way=axis[0])
+```
+
+Each pair gives the column and row fraction within one uniquely named, outward-wound grid cut. For a wrapped cuff, columns 0 and 1 meet. Row 0 meets the sleeve and row 1 is the free rim. The helper follows the actual triangle diagonal and offsets in mm along the smoothed normal. It returns positions in metres and unit directions. Confirm the chosen side in a fixed view, especially after reordering a grid. Keep the fractions with the recipe. For trim that must follow the seam exactly, share its rim indices instead.
+
+The example returns two draft parts in memory. Add the accepted parts to the normal family export, include them in the budget and bind them with the garment. Verify clearance, removal and re-wear, then bend the wrist. Sampling follows edits to the shape, while the exported binding governs motion.
+
 ## Shape the garment
 
 ### Close cloth
@@ -37,7 +94,7 @@ Derive the center from the wearer. The reference female base has a between-leg a
 3. Work on the smooth form until silhouette errors are small. Apply clearance as a smooth field over the region that fails instead of spikes at single vertices. Check the same body in a loaded pose early. Where body folds close, the garment should bridge them. A groove in the armpit or crotch becomes a crushed pleat on bending.
 4. `match.read_folds` estimates the lighting already explained by the smooth form. It measures residual variation inside the common valid mask, rejects boundaries and occlusion jumps and solves wide shapes first. Read a second time on the changed form for the residual. Use `free(P,arm)` to exclude bands, prints and other false folds, `broad(P,arm)` to restrict areas to the largest folds. A higher `calm` rejects weaker variation. Run `folded` with `arms={}` and `armpit=None` for shapes without sleeves when applicable.
 5. A cord over trousers can occlude a real fold. Continue the neighbouring height and slope across the hidden region as in `trousers.py`, then replace the cord. A flat patch under a round string makes the string look pasted on. Keep painted shadow narrow. Broad drape belongs in shape and normals. Several painted creases radiating equally from one point produce a conspicuous dark star. Use an unequal pair of low-contrast creases and inspect from the side.
-6. Cache the dense solution once per pattern. `cloth.folded` tests a cached key, start shape dimensions and maximum displacement under .0003 m. A change to fold-reading code can leave an apparently compatible stale cache. Recompute the affected study after preserving its previous state. `sweatshirts.py` accepts `fresh`. Do not rerun external art jobs for a net-only change.
+6. Cache the dense solution once per pattern. `cloth.folded` tests a cached key, start shape dimensions and maximum displacement under .0003 m. A change to fold-reading code can leave an apparently compatible stale cache. Recompute the affected study after preserving its previous state. In `sweatshirts.py`, `fresh` bypasses the outer shape cache. Inspect the separate `folded.npz` cache too. Isolate both caches when changing the masks, calibration, body or solver. Do not rerun external art jobs for a net-only change.
 7. On the final net follow shoulder and cuff turns and put edges on the crests and valleys of silhouette folds. Keep large flat regions economical. At the shoulder place more rows where the panel bends, maintain equal counts at seams and leave the underside taut. Plan an alternate-loop reduction. A rectangular patch with r by c **cells** costs 2rc triangles before hems. Keep stitches, shallow grooves and rib spacing in the maps. Add loops where an open collar, hood, rolled cuff or real pocket flap changes the contour.
 8. Choose a named cloth from `characters/clothes/cloths.ts` for stiffness and density as well as look. `grams` gives mass per square metre and `bend` is relative to cotton. Use `look` overrides only when the construction changes that behaviour, such as padding. See [material channels](materials.md).
 

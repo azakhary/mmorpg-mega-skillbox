@@ -21,7 +21,7 @@ def project(x_offset, depth_offset, turn):
     return 512 + x_offset * math.cos(angle) + depth_offset * math.sin(angle)
 
 
-def trace(data, limit):
+def trace(data, limit, emit_path=True):
     frame, pair, even, points = (data[k] for k in ("frame", "pair", "even", "points"))
     if frame not in WIDTH_MM or pair not in ("FS", "BS") or type(even) is not bool:
         raise ValueError("use head/bust/long, FS/BS and a boolean even")
@@ -57,8 +57,31 @@ def trace(data, limit):
         print("RETRACE" if bad else "     ok", point.get("label", i), info)
         failed |= bad
         path.append((a, s, y))
-    if not failed:
+    if emit_path and not failed:
         print("way =", repr((pair, path)))
+    return int(failed)
+
+
+def compare(target, candidate, limit):
+    """Keep registration fixed. Report corrections in the two plan views, never a global alignment."""
+    for key in ("frame", "pair", "even"):
+        if candidate[key] != target[key]:
+            raise ValueError(f"mismatched {key}")
+    scale = WIDTH_MM[target["frame"]] / 1024
+    labels = [p["label"] for p in target["points"]]
+    if len(set(labels)) != len(labels) or labels != [p["label"] for p in candidate["points"]]:
+        raise ValueError("supply the same unique labels in path order")
+    failed = False
+    for want, got in zip(target["points"], candidate["points"]):
+        deltas = []
+        for view in ("primary", "side"):
+            x, y = numbers(want[view], 2)
+            a, b = numbers(got[view], 2)
+            deltas.append(((x-a)*scale, (y-b)*scale))
+        bad = max(math.hypot(*d) for d in deltas) > limit
+        failed |= bad
+        print("ADJUST" if bad else "  hold", want["label"], want.get("control", ""),
+              *(f"{v} ({x:+.2f}, {y:+.2f}) mm" for v, (x, y) in zip(("primary", "side"), deltas)))
     return int(failed)
 
 
@@ -66,11 +89,21 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("trace", type=Path)
     p.add_argument("--mm", type=float, default=3, help="diagnostic tolerance in millimetres")
+    p.add_argument("--against", type=Path, help="matched candidate trace, signed moves toward the target")
     a = p.parse_args()
     if not math.isfinite(a.mm) or a.mm < 0:
         p.error("--mm needs a nonnegative finite value")
     try:
-        return trace(json.loads(a.trace.read_text(encoding="utf-8")), a.mm)
+        target = json.loads(a.trace.read_text(encoding="utf-8"))
+        if not a.against:
+            return trace(target, a.mm)
+        candidate = json.loads(a.against.read_text(encoding="utf-8"))
+        for label, data in (("Target", target), ("Candidate", candidate)):
+            print(label)
+            if trace(data, a.mm, emit_path=False):
+                return 1
+        print("Target minus candidate, positive right and down in each sheet")
+        return compare(target, candidate, a.mm)
     except (ValueError, OSError, TypeError, KeyError, OverflowError) as error:
         p.error(str(error))
 

@@ -11,7 +11,7 @@ Work from the game repository root. Read the brief, `docs/characters/wardrobe.md
 | Another colour of an existing player cut | Existing family dye row, rebuild garment metadata and player piece including the new dye. Check the wardrobe's chosen dye. |
 | Another colour for one NPC | Change recipe `clothes[].colours` on an existing dyeable part. Repack the cast only if integrating into game. |
 | Different length, fullness, collar, hood, lacing or fabric | Change or add a style row, reuse the dense pattern and the same topology where feasible. |
-| Exact fitted player piece | Three matched clay views, dense fit, controlled folds, final net and relief, player piece bake. |
+| Exact fitted player piece | Three matched clay views, [coarse worn draft](construction.md#draft-one-cut-on-its-wearer), dense fit, controlled folds, final net and relief, player piece bake. |
 | Working NPC outfit | Light family, manual body landmarks, job silhouette, lamp/insignia if essential, compact shade and second dye, light bake. Skip the dense picture extraction when a direct parametric sheet suffices. |
 | Same idea for both | Start with shared design and proportions. Keep separate light topology where reduction breaks it. Build both source variants or use a measured common source with distinct bake budgets. |
 | Defect in a worn item | Reproduce at the same stage, pose, body, layer and distance. Compare source mesh, fitted garment, isolated piece bake and assembled model in order. |
@@ -57,7 +57,9 @@ ONLY=pictures PIECE=PIECE.jpg node tools/characters/clothes/sculpt.mjs NAME cut.
 
 ## 4. Author, import and inspect
 
-Use [construction and deformation](construction.md) to choose a close wrap, sleeve cut, draped surface, rigid component or shoe. Store settings, safe ranges and trim switches in the family. Keep dense data and reusable pattern measurements separate from the final net. Preserve stable IDs, including `man-` for corresponding male parts. The settings are authoring controls. Bake the chosen rows. Expose in-game sliders only on request. For a new configurable player family, first prove one cut at the [player budget](construction.md#player-budgets). When variety is part of the task, demonstrate an alternate silhouette and a different trim treatment, normally with four or more named colourways each. Keep studies out of the live list.
+For a new shape, [make one worn draft](construction.md#draft-one-cut-on-its-wearer). Check the entire outline, openings and protected gaps on the actual layer stack. Inspect the first available bound pose before committing to surface detail. For the sweatshirt script, keep the queue prefix even for a draft. It uses the checkout's compiled geometry routines and the cold compilation can take time.
+
+Use [construction and deformation](construction.md) to choose a close wrap, sleeve cut, draped surface, rigid component or shoe. Store settings, safe ranges and trim switches in the family. Keep dense data and reusable pattern measurements separate from the final net. Preserve stable IDs, including `man-` for corresponding male parts. The settings are authoring controls. Bake the chosen rows. Expose in-game sliders only on request. For a new configurable player family, first prove one cut at the [player budget](construction.md#player-budgets). Reserve the two extra proof rows and four dyes per row for a requested family demonstration. For a single piece, build only the chosen cut and requested colours. Keep studies out of the live list.
 
 ```sh
 tools/characters/queue.py heavy python3.12 tools/characters/clothes/FAMILY.py ID

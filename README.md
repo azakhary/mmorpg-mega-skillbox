@@ -4,6 +4,8 @@
 
 **Fixing a regression?** Open the [common mistakes index](COMMON-MISTAKES.md) for 27 symptoms, short instructions you can reuse, and evidence that distinguishes a fix from a promising preview.
 
+**Fitting clothes or hair?** Start with one measured cut. For clothing, [preview a sweatshirt on its wearer](fitting-garments/references/construction.md#worked-sweatshirt-draft) and [place trim on the finished surface](fitting-garments/references/construction.md#attach-trim-to-a-cut). For hair, [measure one lock edit](making-anime-hair/references/workflow.md#measure-one-edit) and [test scalp coverage and intentional openings](making-anime-hair/references/coverage.md) at each exported detail level.
+
 ## Choose a starting point
 
 | I want to… | Start here | Next decision |

@@ -9,6 +9,8 @@ A lock is a region of a connected surface. Adjacent locks share their border unt
 
 Start with the intended head, destination (NPC, editable player, baked try-on lab or character maker), permitted reference and scope of review. Read the current recipe and confirm which hair is actually loaded. Preserve saved characters, existing IDs and approved pictures. For a repair, keep a matched before view and fix the first stage at which the mistake appears.
 
+**First draft.** Freeze one wearer and the camera grid. Name the crown, part and most distinctive tip or gap. Build a connected unpainted shell and compare the [target and current traces](references/workflow.md#measure-one-edit) before unwrapping. Move one named control, regenerate adjoining edges and recheck the protected opening in a second view. After export, [check actual scalp coverage](references/coverage.md) separately from visible backfaces at all three levels.
+
 **Default cut only?** Check that wearer first. Show the requested angles and any relevant movement, then stop. State which changes still exist only in the editor or remain unverified in the bake. Leave other cuts out of the review and follow-up work.
 
 **Proving a new method?** Read [the study and review procedure](references/workflow.md#choose-the-scope) first. Show one simple cut against the source and previous result. When review is required before rollout, stop there for approval. For an approved batch, show the full first pass promptly and leave refinements to the requested feedback. [Freeze the build](references/workflow.md#review) when the reviewer takes it to play.

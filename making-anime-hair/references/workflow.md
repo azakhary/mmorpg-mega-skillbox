@@ -56,6 +56,20 @@ python3.12 tools/characters/hair/try_.py PLAN jaw.jpg turns 0,90 cut 220,250,804
 
 Give outputs unique paths in an existing scratch folder. The fast CPU board deliberately skips the unwrap, textures and final reduction. Compare across four views. Check the envelope and part before tip placement. The coloured patches are a construction aid. Use `plain` to judge the contour and the slots between tips. Add `turns 30,120,210` to inspect hidden crossings. Angles absent in the sheet have a blank reference tile. A good form survives removing every line.
 
+## Measure one edit
+
+Keep the same wearer, layers, camera and scale. Save **target / previous / candidate** at identical crop. Give each defining feature a named owner in the plan. Trace both edges through the bend, mark their shared notch and keep the root and the neighbouring gap as controls. Use [the pairing rules](field-guide.md#pair-the-views) and label inferred spans separately. Check an ambiguous point in a third view before editing.
+
+Run this example from the skill directory. It compares the [approved curl](../assets/curl-points.json) with a [draft](../assets/curl-draft.json) and deliberately exits 1.
+
+```sh
+python3 -B scripts/pair_views.py assets/curl-points.json --against assets/curl-draft.json
+```
+
+Both traces use the same frame, pair, symmetry and unique labels in path order. Add an optional `control` string to a target point to print its owner. First resolve any `RETRACE` row, which flags a disagreement within one trace. Then use `ADJUST` for differences between the two. The reported vector is **target minus candidate**, positive right and down **in each sheet**. The example calls for moving the end 4.38 mm left and 4.38 mm down on the rear drawing, 2.19 mm left and 4.38 mm down in profile. The four earlier points hold. In plan grid units that is a move from `(355,530,544)` to `(347,526,552)` for the last BS triple. Keep the adjacent notch fixed, regenerate the two tip edges together and check if the ear still reads. These sheet displacements do not measure contact with the neck.
+
+Use the same `--mm` tolerance for previous and candidate. Keep the edit if it closes the local discrepancy without losing the protected opening or another view. If only the reduced version fails, compare the [exported scalp and gaps](coverage.md) before changing the original trace.
+
 ## Lighting
 
 ```sh
@@ -69,7 +83,7 @@ Choose the relevant jobs. `see.py` rebuilds on each call, including angle change
 
 Without `as` the script still writes an NPC-format study into the kit, typically `study-PLAN` or `man-study-PLAN` with optional `-player`. Keep studies out of production selections and pack jobs. `as ID` overwrites a real NPC piece. Even with `player` this remains an NPC envelope at a different density, with NPC skinning. Use `player.py` for actual player work.
 
-`check.py` rasterizes 12 angles, both export budgets and three levels at 512 square. It counts **pixels** on visible back-facing hair triangles and reports larger totals with peak angles and coordinates scaled back to the 1024 grid. It includes skin as an occluder and requests rim strips at both budgets, while the actual NPC export omits them. It cannot certify the absence of bald spots. Check those visually, including ear rims, the crown from above and the nape from below. Some visible undersides are intentional.
+`check.py` rasterizes 12 angles, both export budgets and three levels at 512 square. It counts **pixels** on visible back-facing hair triangles and reports larger totals with peak angles and coordinates scaled back to the 1024 grid. It includes skin as an occluder and requests rim strips at both budgets, while the actual NPC export omits them. It cannot certify the absence of bald spots. Run the [separate scalp and opening check](coverage.md) on the requested export. Check the results visually, including ear rims, the crown from above and the nape from below. Some visible undersides are intentional.
 
 ## NPC
 
