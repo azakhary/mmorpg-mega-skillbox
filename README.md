@@ -1,5 +1,10 @@
 # Rivetland • Mega Skills
 
+> [!IMPORTANT]
+> **All 27 skills now live in [Unmotor](https://github.com/azakhary/unmotor/tree/main/skills).** Future updates will go there. This copy remains available for existing links, but we plan to remove this repository soon.
+>
+> Point your coding agent to [Unmotor’s skill index](https://raw.githubusercontent.com/azakhary/unmotor/main/skills/README.md). In a checkout of `azakhary/unmotor`, use `skills/<name>/SKILL.md` and keep the companion files alongside it.
+
 27 connected skills for building a streamed Three.js MMORPG with PixiJS, bitECS and SpacetimeDB. Start with the deliverable below. Load one `SKILL.md`, open its relevant reference, then follow the next link when responsibility changes. A field guide gives a worked case and the commands for its companion files.
 
 **Fixing a regression?** Open the [common mistakes index](COMMON-MISTAKES.md) for 27 symptoms, short instructions you can reuse, and evidence that distinguishes a fix from a promising preview.
